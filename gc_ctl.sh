@@ -1,7 +1,7 @@
 #!/system/bin/sh
-# gamecube_z9(CN)_v1.3 - Config & WebUI backend controller
-# Zero background daemon; persists toggles in /data/adb/gamecube_z9.conf
-# Live hardware clock scan + seamless bridge to thermal_killer_z9 when active
+# gamecube_z9(CN)_v1.4 - Config & WebUI backend controller
+# Zero background daemon, zero /system mount, 21 independent feature toggles
+# Persists toggles in /data/adb/gamecube_z9.conf
 
 MODDIR="${0%/*}"
 CONF="/data/adb/gamecube_z9.conf"
@@ -17,15 +17,22 @@ TOUCH_ADDED="/data/adb/.gamecube_z9_touch_added"
 ENABLE_VAA=0
 ENABLE_VSR=0
 ENABLE_AUTOVRS=0
-ENABLE_TOUCH_OPT=1
-ENABLE_TOUCH_PRO=1
 ENABLE_PIC_STABILITY=0
-ENABLE_WALT_LATENCY=1
+ENABLE_GPU_TUNER=1
 ENABLE_GPU_DRIVER=1
 ENABLE_PERF_LIST=1
-ENABLE_AUDIO=1
-ENABLE_BYPASS_CHARGE=1
-ENABLE_FPS_MONSTER=1
+ENABLE_WALT_LATENCY=1
+ENABLE_TOUCH_OPT=1
+ENABLE_TOUCH_PRO=1
+ENABLE_BYPASS_GAME=1
+ENABLE_BYPASS_ALL=1
+ENABLE_AUDIO_CUSTOM=1
+ENABLE_AUDIO_ENHANCE=1
+ENABLE_AUDIO_SPATIAL=1
+ENABLE_MONSTER_PLUS=1
+ENABLE_FPS=1
+ENABLE_VIVOSYNC=1
+ENABLE_G2M=1
 
 run_resetprop() {
     if command -v resetprop >/dev/null 2>&1; then
@@ -47,7 +54,32 @@ fix_touch_db_perms() {
 }
 
 load_conf() {
-    [ -f "$CONF" ] && . "$CONF" 2>/dev/null
+    if [ -f "$CONF" ]; then
+        # Legacy v1.3 keys (used only for one-time migration if new keys absent)
+        ENABLE_FPS_MONSTER=""
+        ENABLE_AUDIO=""
+        ENABLE_BYPASS_CHARGE=""
+        . "$CONF" 2>/dev/null
+        # Migrate legacy grouped keys if upgrading from <=v1.3
+        if [ -n "$ENABLE_FPS_MONSTER" ] && ! grep -q '^ENABLE_MONSTER_PLUS=' "$CONF" 2>/dev/null; then
+            ENABLE_MONSTER_PLUS="$ENABLE_FPS_MONSTER"
+            ENABLE_FPS="$ENABLE_FPS_MONSTER"
+            ENABLE_VIVOSYNC="$ENABLE_FPS_MONSTER"
+            ENABLE_G2M="$ENABLE_FPS_MONSTER"
+        fi
+        if [ -n "$ENABLE_AUDIO" ] && ! grep -q '^ENABLE_AUDIO_CUSTOM=' "$CONF" 2>/dev/null; then
+            ENABLE_AUDIO_CUSTOM="$ENABLE_AUDIO"
+            ENABLE_AUDIO_ENHANCE="$ENABLE_AUDIO"
+            ENABLE_AUDIO_SPATIAL="$ENABLE_AUDIO"
+        fi
+        if [ -n "$ENABLE_BYPASS_CHARGE" ] && ! grep -q '^ENABLE_BYPASS_GAME=' "$CONF" 2>/dev/null; then
+            ENABLE_BYPASS_GAME="$ENABLE_BYPASS_CHARGE"
+            ENABLE_BYPASS_ALL="$ENABLE_BYPASS_CHARGE"
+        fi
+        if ! grep -q '^ENABLE_GPU_TUNER=' "$CONF" 2>/dev/null; then
+            ENABLE_GPU_TUNER="$ENABLE_GPU_DRIVER"
+        fi
+    fi
 }
 
 save_conf() {
@@ -55,15 +87,22 @@ save_conf() {
 ENABLE_VAA=$ENABLE_VAA
 ENABLE_VSR=$ENABLE_VSR
 ENABLE_AUTOVRS=$ENABLE_AUTOVRS
-ENABLE_TOUCH_OPT=$ENABLE_TOUCH_OPT
-ENABLE_TOUCH_PRO=$ENABLE_TOUCH_PRO
 ENABLE_PIC_STABILITY=$ENABLE_PIC_STABILITY
-ENABLE_WALT_LATENCY=$ENABLE_WALT_LATENCY
+ENABLE_GPU_TUNER=$ENABLE_GPU_TUNER
 ENABLE_GPU_DRIVER=$ENABLE_GPU_DRIVER
 ENABLE_PERF_LIST=$ENABLE_PERF_LIST
-ENABLE_AUDIO=$ENABLE_AUDIO
-ENABLE_BYPASS_CHARGE=$ENABLE_BYPASS_CHARGE
-ENABLE_FPS_MONSTER=$ENABLE_FPS_MONSTER
+ENABLE_WALT_LATENCY=$ENABLE_WALT_LATENCY
+ENABLE_TOUCH_OPT=$ENABLE_TOUCH_OPT
+ENABLE_TOUCH_PRO=$ENABLE_TOUCH_PRO
+ENABLE_BYPASS_GAME=$ENABLE_BYPASS_GAME
+ENABLE_BYPASS_ALL=$ENABLE_BYPASS_ALL
+ENABLE_AUDIO_CUSTOM=$ENABLE_AUDIO_CUSTOM
+ENABLE_AUDIO_ENHANCE=$ENABLE_AUDIO_ENHANCE
+ENABLE_AUDIO_SPATIAL=$ENABLE_AUDIO_SPATIAL
+ENABLE_MONSTER_PLUS=$ENABLE_MONSTER_PLUS
+ENABLE_FPS=$ENABLE_FPS
+ENABLE_VIVOSYNC=$ENABLE_VIVOSYNC
+ENABLE_G2M=$ENABLE_G2M
 EOF
     chmod 0644 "$CONF" 2>/dev/null
 }
@@ -131,38 +170,64 @@ sync_touch_pro_db() {
 
 apply_all() {
     load_conf
-    [ -f "$CONF" ] || save_conf
+    save_conf
 
-    # KPL skin + VivoSync/G2M + Monster+/FPS
-    if [ "$ENABLE_FPS_MONSTER" = "1" ]; then
+    # Monster+ props
+    if [ "$ENABLE_MONSTER_PLUS" = "1" ]; then
         run_resetprop -n ro.vivo.support_monster_plus true
         run_resetprop -n ro.vivo.support_monster_plus_combine true
+    else
+        run_resetprop -n ro.vivo.support_monster_plus false
+        run_resetprop -n ro.vivo.support_monster_plus_combine false
+    fi
+
+    # FPS overlay support
+    if [ "$ENABLE_FPS" = "1" ]; then
         run_resetprop -n persist.vivo.gamecube.support_fps 1
-        run_resetprop -n perist.vivo.gamecube.kpl.support 1
-        run_resetprop -n persist.vivo.gamecube.kpl.support 1
-        run_resetprop -n persist.sys.supportvivosync 1
-        run_resetprop -n persist.sys.support.g2m 1
     else
         run_resetprop -n persist.vivo.gamecube.support_fps 0
     fi
 
-    # Bypass Charging
-    if [ "$ENABLE_BYPASS_CHARGE" = "1" ]; then
+    # VivoSync
+    if [ "$ENABLE_VIVOSYNC" = "1" ]; then
+        run_resetprop -n persist.sys.supportvivosync 1
+    else
+        run_resetprop -n persist.sys.supportvivosync 0
+    fi
+
+    # G2M
+    if [ "$ENABLE_G2M" = "1" ]; then
+        run_resetprop -n persist.sys.support.g2m 1
+    else
+        run_resetprop -n persist.sys.support.g2m 0
+    fi
+
+    # Bypass Charging (Game / System-wide)
+    if [ "$ENABLE_BYPASS_GAME" = "1" ]; then
         run_resetprop -n persist.vivo.game_bypass_charge_support 1
-        run_resetprop -n persist.vivo.all_bypass_charge_support 1
     else
         run_resetprop -n persist.vivo.game_bypass_charge_support 0
+    fi
+    if [ "$ENABLE_BYPASS_ALL" = "1" ]; then
+        run_resetprop -n persist.vivo.all_bypass_charge_support 1
+    else
         run_resetprop -n persist.vivo.all_bypass_charge_support 0
     fi
 
-    # Game Audio & Spatializer
-    if [ "$ENABLE_AUDIO" = "1" ]; then
+    # Game Audio (Custom / Enhancement / Spatializer)
+    if [ "$ENABLE_AUDIO_CUSTOM" = "1" ]; then
         run_resetprop -n persist.vivo.audio.feature.game_custom_sound_effect.enable true
-        run_resetprop -n persist.vivo.audio.feature.game_custom_sound_effect_enhancement.enable true
-        run_resetprop -n persist.vivo.audio.feature.game_custom_sound_effect_spatializer.enable true
     else
         run_resetprop -n persist.vivo.audio.feature.game_custom_sound_effect.enable false
+    fi
+    if [ "$ENABLE_AUDIO_ENHANCE" = "1" ]; then
+        run_resetprop -n persist.vivo.audio.feature.game_custom_sound_effect_enhancement.enable true
+    else
         run_resetprop -n persist.vivo.audio.feature.game_custom_sound_effect_enhancement.enable false
+    fi
+    if [ "$ENABLE_AUDIO_SPATIAL" = "1" ]; then
+        run_resetprop -n persist.vivo.audio.feature.game_custom_sound_effect_spatializer.enable true
+    else
         run_resetprop -n persist.vivo.audio.feature.game_custom_sound_effect_spatializer.enable false
     fi
 
@@ -222,7 +287,7 @@ apply_all() {
     # Sync Game Space games into GameCube touch DB (game_manipulation_touch)
     sync_touch_pro_db "$_games"
 
-    # Picture Stability (default OFF: adds Game Space games when ON, clears when OFF)
+    # Picture Stability (default OFF)
     if [ "$ENABLE_PIC_STABILITY" = "1" ]; then
         setprop persist.vivo.support.picture_stability_opt true 2>/dev/null || run_resetprop -n persist.vivo.support.picture_stability_opt true
         _ps_new=""
@@ -259,9 +324,15 @@ apply_all() {
         settings put global vsr_whitelist_apps "" 2>/dev/null
     fi
 
-    # GPU Tuner + Stock Qualcomm Prerelease GPU Driver
-    if [ "$ENABLE_GPU_DRIVER" = "1" ]; then
+    # Adreno GPU Tuner
+    if [ "$ENABLE_GPU_TUNER" = "1" ]; then
         settings put global GPUTUNER_SWITCH true 2>/dev/null
+    else
+        settings put global GPUTUNER_SWITCH false 2>/dev/null
+    fi
+
+    # Stock Qualcomm Prerelease GPU Driver
+    if [ "$ENABLE_GPU_DRIVER" = "1" ]; then
         if [ -n "$(getprop ro.gfx.driver.1 2>/dev/null)" ] && [ -n "$_games" ]; then
             if [ ! -f /data/adb/.gamecube_z9_gfx_driver.bak ]; then
                 _orig_drv=$(settings get global updatable_driver_prerelease_opt_in_apps 2>/dev/null | tr -d '\r\n')
@@ -275,7 +346,6 @@ apply_all() {
             settings put global updatable_driver_prerelease_opt_in_apps "$_drv_new" 2>/dev/null
         fi
     else
-        settings put global GPUTUNER_SWITCH false 2>/dev/null
         if [ -f /data/adb/.gamecube_z9_gfx_driver.bak ]; then
             _orig_drv=$(cat /data/adb/.gamecube_z9_gfx_driver.bak 2>/dev/null | tr -d '\r\n')
             settings put global updatable_driver_prerelease_opt_in_apps "$_orig_drv" 2>/dev/null
@@ -384,8 +454,9 @@ emit_json() {
     _model=$(getprop ro.product.model 2>/dev/null | tr -d '\r\n"')
     _apk_ok=0
     pm path com.z9cn.gamecube.monsterplus >/dev/null 2>&1 && _apk_ok=1
-    _kpl_cnt=$(ls /system/etc/gamecube/res/skin/kpl 2>/dev/null | wc -l | tr -d ' ')
     _games=$(collect_games | tr '\n' ' ' | sed 's/^ *//;s/ *$//')
+    _game_cnt=0
+    for _g in $_games; do _game_cnt=$((_game_cnt + 1)); done
     _walt=$(cat /dev/cpuctl/top-app/cpu.uclamp.latency_sensitive 2>/dev/null | tr -d '\r\n')
     [ -z "$_walt" ] && _walt=0
     _autovrs=$(settings get secure autovrs_support 2>/dev/null | tr -d '\r\n')
@@ -422,11 +493,13 @@ emit_json() {
         _cpu_locked=1
     fi
 
-    printf '{"version":"v1.3","model":"%s","apkInstalled":%s,"kplFiles":%s,"games":"%s","waltLive":%s,"autovrsLive":%s,"vaaList":"%s","vsrList":"%s","drvList":"%s","picStabList":"%s","tkLinked":%s,"hw":{"gpuLocked":%s,"cpuLocked":%s,"gpuCur":%s,"gpuMax":%s,"p0":%s,"p4":%s,"p7":%s},"cfg":{"ENABLE_VAA":%s,"ENABLE_VSR":%s,"ENABLE_AUTOVRS":%s,"ENABLE_TOUCH_OPT":%s,"ENABLE_TOUCH_PRO":%s,"ENABLE_PIC_STABILITY":%s,"ENABLE_WALT_LATENCY":%s,"ENABLE_GPU_DRIVER":%s,"ENABLE_PERF_LIST":%s,"ENABLE_AUDIO":%s,"ENABLE_BYPASS_CHARGE":%s,"ENABLE_FPS_MONSTER":%s,"LOCK_GPU_MAX":%s,"LOCK_CPU_MAX":%s}}\n' \
-        "$_model" "$_apk_ok" "${_kpl_cnt:-0}" "$_games" "$_walt" "$_autovrs" "$_vaa_wl" "$_vsr_wl" "$_drv_wl" "$_ps_wl" \
+    printf '{"version":"v1.4","model":"%s","apkInstalled":%s,"gameCount":%s,"games":"%s","waltLive":%s,"autovrsLive":%s,"vaaList":"%s","vsrList":"%s","drvList":"%s","picStabList":"%s","tkLinked":%s,"hw":{"gpuLocked":%s,"cpuLocked":%s,"gpuCur":%s,"gpuMax":%s,"p0":%s,"p4":%s,"p7":%s},"cfg":{"ENABLE_VAA":%s,"ENABLE_VSR":%s,"ENABLE_AUTOVRS":%s,"ENABLE_PIC_STABILITY":%s,"ENABLE_GPU_TUNER":%s,"ENABLE_GPU_DRIVER":%s,"ENABLE_PERF_LIST":%s,"ENABLE_WALT_LATENCY":%s,"ENABLE_TOUCH_OPT":%s,"ENABLE_TOUCH_PRO":%s,"ENABLE_BYPASS_GAME":%s,"ENABLE_BYPASS_ALL":%s,"ENABLE_AUDIO_CUSTOM":%s,"ENABLE_AUDIO_ENHANCE":%s,"ENABLE_AUDIO_SPATIAL":%s,"ENABLE_MONSTER_PLUS":%s,"ENABLE_FPS":%s,"ENABLE_VIVOSYNC":%s,"ENABLE_G2M":%s,"LOCK_GPU_MAX":%s,"LOCK_CPU_MAX":%s}}\n' \
+        "$_model" "$_apk_ok" "$_game_cnt" "$_games" "$_walt" "$_autovrs" "$_vaa_wl" "$_vsr_wl" "$_drv_wl" "$_ps_wl" \
         "$_tk_linked" "$_gpu_locked" "$_cpu_locked" "${_gcur:-0}" "${_gmax:-975}" "${_p0c:-0}" "${_p4c:-0}" "${_p7c:-0}" \
-        "$ENABLE_VAA" "$ENABLE_VSR" "$ENABLE_AUTOVRS" "$ENABLE_TOUCH_OPT" "$ENABLE_TOUCH_PRO" "$ENABLE_PIC_STABILITY" "$ENABLE_WALT_LATENCY" \
-        "$ENABLE_GPU_DRIVER" "$ENABLE_PERF_LIST" "$ENABLE_AUDIO" "$ENABLE_BYPASS_CHARGE" "$ENABLE_FPS_MONSTER" \
+        "$ENABLE_VAA" "$ENABLE_VSR" "$ENABLE_AUTOVRS" "$ENABLE_PIC_STABILITY" "$ENABLE_GPU_TUNER" "$ENABLE_GPU_DRIVER" \
+        "$ENABLE_PERF_LIST" "$ENABLE_WALT_LATENCY" "$ENABLE_TOUCH_OPT" "$ENABLE_TOUCH_PRO" \
+        "$ENABLE_BYPASS_GAME" "$ENABLE_BYPASS_ALL" "$ENABLE_AUDIO_CUSTOM" "$ENABLE_AUDIO_ENHANCE" "$ENABLE_AUDIO_SPATIAL" \
+        "$ENABLE_MONSTER_PLUS" "$ENABLE_FPS" "$ENABLE_VIVOSYNC" "$ENABLE_G2M" \
         "$_gpu_locked" "$_cpu_locked"
 }
 
@@ -455,7 +528,7 @@ case "$1" in
                 set_cpu_lock "$_v"
                 emit_json
                 ;;
-            ENABLE_VAA|ENABLE_VSR|ENABLE_AUTOVRS|ENABLE_TOUCH_OPT|ENABLE_TOUCH_PRO|ENABLE_PIC_STABILITY|ENABLE_WALT_LATENCY|ENABLE_GPU_DRIVER|ENABLE_PERF_LIST|ENABLE_AUDIO|ENABLE_BYPASS_CHARGE|ENABLE_FPS_MONSTER)
+            ENABLE_VAA|ENABLE_VSR|ENABLE_AUTOVRS|ENABLE_PIC_STABILITY|ENABLE_GPU_TUNER|ENABLE_GPU_DRIVER|ENABLE_PERF_LIST|ENABLE_WALT_LATENCY|ENABLE_TOUCH_OPT|ENABLE_TOUCH_PRO|ENABLE_BYPASS_GAME|ENABLE_BYPASS_ALL|ENABLE_AUDIO_CUSTOM|ENABLE_AUDIO_ENHANCE|ENABLE_AUDIO_SPATIAL|ENABLE_MONSTER_PLUS|ENABLE_FPS|ENABLE_VIVOSYNC|ENABLE_G2M)
                 eval "$_k=$_v"
                 save_conf
                 apply_all
@@ -476,15 +549,22 @@ case "$1" in
         ENABLE_VAA=0
         ENABLE_VSR=0
         ENABLE_AUTOVRS=0
-        ENABLE_TOUCH_OPT=1
-        ENABLE_TOUCH_PRO=1
         ENABLE_PIC_STABILITY=0
-        ENABLE_WALT_LATENCY=1
+        ENABLE_GPU_TUNER=1
         ENABLE_GPU_DRIVER=1
         ENABLE_PERF_LIST=1
-        ENABLE_AUDIO=1
-        ENABLE_BYPASS_CHARGE=1
-        ENABLE_FPS_MONSTER=1
+        ENABLE_WALT_LATENCY=1
+        ENABLE_TOUCH_OPT=1
+        ENABLE_TOUCH_PRO=1
+        ENABLE_BYPASS_GAME=1
+        ENABLE_BYPASS_ALL=1
+        ENABLE_AUDIO_CUSTOM=1
+        ENABLE_AUDIO_ENHANCE=1
+        ENABLE_AUDIO_SPATIAL=1
+        ENABLE_MONSTER_PLUS=1
+        ENABLE_FPS=1
+        ENABLE_VIVOSYNC=1
+        ENABLE_G2M=1
         save_conf
         apply_all
         set_gpu_lock 0

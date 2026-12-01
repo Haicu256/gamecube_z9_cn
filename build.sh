@@ -2,7 +2,7 @@
 set -euo pipefail
 
 cd "$(dirname "$0")"
-OUT="gamecube_z9(CN)_v1.3.zip"
+OUT="gamecube_z9(CN)_v1.4.zip"
 rm -f "$OUT"
 
 chmod 0755 customize.sh gc_ctl.sh service.sh action.sh uninstall.sh META-INF/com/google/android/update-binary
@@ -20,7 +20,6 @@ zip -r9 "$OUT" \
     webroot \
     apk \
     bin \
-    system \
     -x "*.DS_Store"
 
 ls -lh "$OUT"

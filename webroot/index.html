@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>GameCube Z9 CN v1.3</title>
+<title>GameCube Z9 CN v1.4</title>
 <style>
   :root {
     --bg: #0d1017;
@@ -244,7 +244,7 @@
 <body>
   <div class="header">
     <div class="title">GameCube Z9 CN</div>
-    <span class="badge" id="verBadge">v1.3</span>
+    <span class="badge" id="verBadge">v1.4</span>
   </div>
 
   <div class="card">
@@ -259,12 +259,12 @@
         <div class="stat-v" id="stApk">...</div>
       </div>
       <div class="stat">
-        <div class="stat-k">Skin KPL</div>
-        <div class="stat-v" id="stKpl">...</div>
+        <div class="stat-k">Game Space</div>
+        <div class="stat-v" id="stGameCnt">...</div>
       </div>
     </div>
     <div class="games-box">
-      <strong>Game trong Game Space:</strong> <span id="stGames">Đang tải...</span>
+      <strong>Game đã đồng bộ:</strong> <span id="stGames">Đang tải...</span>
     </div>
     <div class="btn-row">
       <button class="btn btn-primary" id="btnSync">Đồng bộ Game Space</button>
@@ -294,12 +294,17 @@
   </div>
 
   <div class="card">
+    <div class="section-title">Âm thanh &amp; Sạc nhánh</div>
+    <div id="grpAudioCharge"></div>
+  </div>
+
+  <div class="card">
     <div class="section-title">Tính năng Game Space</div>
     <div id="grpSpace"></div>
   </div>
 
   <div class="note">
-    0 tiến trình chạy ngầm · An toàn với thermal_killer_z9<br />
+    0 tiến trình chạy ngầm · 0 mount /system · 21 công tắc độc lập<br />
     Mẹo: Một số thay đổi prop/DB cần bấm "Khởi động lại GameCube" để giao diện cập nhật.
   </div>
 
@@ -322,18 +327,28 @@
     { key: "ENABLE_VAA", name: "VAA (Khử răng cưa vivo)", desc: "Làm mịn viền game qua GLES/Vulkan. Tắt để giảm nhẹ tải GPU." },
     { key: "ENABLE_VSR", name: "VSR (Siêu độ phân giải mềm)", desc: "Làm nét hậu kỳ khung hình 720p. Tắt để GPU nhẹ tải tối đa." },
     { key: "ENABLE_AUTOVRS", name: "AutoVRS (Giảm nét rìa GPU)", desc: "Khuyên TẮT: tiết kiệm GPU nhẹ nhưng hay làm mờ vùng rìa hình." },
-    { key: "ENABLE_PIC_STABILITY", name: "Ổn định hình ảnh (Tắt lọc VSR/VAA/MEMC)", desc: "Mặc định TẮT: bật để thêm các game Game Space vào danh sách *#*#669#*#* (tắt bộ lọc đồ họa chống lỗi hình); tắt sẽ xóa sạch danh sách." },
-    { key: "ENABLE_GPU_DRIVER", name: "GPU Tuner + Driver Prerelease", desc: "Dùng driver đồ họa game chính hãng Qualcomm (/vendor) cho mọi game." },
+    { key: "ENABLE_PIC_STABILITY", name: "Ổn định hình ảnh (*#*#669#*#*)", desc: "Mặc định TẮT: bật để thêm game vào danh sách tắt bộ lọc đồ họa chống lỗi hình; tắt sẽ xóa sạch danh sách." },
+    { key: "ENABLE_GPU_TUNER", name: "Adreno GPU Tuner", desc: "Bật GPUTUNER_SWITCH cho công cụ tinh chỉnh GPU Adreno." },
+    { key: "ENABLE_GPU_DRIVER", name: "Driver GPU Prerelease (Qualcomm)", desc: "Dùng driver đồ họa game chính hãng Qualcomm (/vendor) cho mọi game trong Game Space." },
     { key: "ENABLE_PERF_LIST", name: "Đồng bộ perf_game_list", desc: "Đưa game VN/quốc tế trong Game Space vào danh sách hiệu năng ROM CN." },
-    { key: "ENABLE_WALT_LATENCY", name: "WALT Latency (Ưu tiên độ trễ)", desc: "Giảm khựng 1% low FPS trên CPU mà không khóa xung khi nghỉ." },
+    { key: "ENABLE_WALT_LATENCY", name: "WALT Latency (Ưu tiên độ trễ CPU)", desc: "Bật cpu.uclamp.latency_sensitive=1 giảm khựng 1% low FPS mà không khóa xung khi nghỉ." },
     { key: "ENABLE_TOUCH_OPT", name: "Touch Opt (Tối ưu cảm ứng)", desc: "Bật sys.game.touch.opt.enable tinh chỉnh độ nhạy cảm ứng game." },
-    { key: "ENABLE_TOUCH_PRO", name: "Cảm ứng Game chuyên sâu (Game Space)", desc: "Mặc định BẬT: mở ro.vivo.touch.game_para_adjust=1 và tự thêm mọi game trong Game Space vào danh sách hỗ trợ cảm ứng (Cài đặt › Chế độ siêu trò chơi › Cài đặt điều khiển)." }
+    { key: "ENABLE_TOUCH_PRO", name: "Cảm ứng Game chuyên sâu (Game Space)", desc: "Mở ro.vivo.touch.game_para_adjust=1 và tự thêm mọi game vào danh sách 3 thanh trượt độ nhạy cảm ứng." }
+  ];
+
+  var AUDIO_CHARGE_ITEMS = [
+    { key: "ENABLE_BYPASS_GAME", name: "Sạc nhánh trong game", desc: "Bật persist.vivo.game_bypass_charge_support=1 cấp nguồn trực tiếp khi chơi game." },
+    { key: "ENABLE_BYPASS_ALL", name: "Sạc nhánh toàn hệ thống", desc: "Bật persist.vivo.all_bypass_charge_support=1 mở rộng sạc nhánh ngoài Game Space." },
+    { key: "ENABLE_AUDIO_CUSTOM", name: "Âm thanh game tùy chỉnh", desc: "Bật persist.vivo.audio.feature.game_custom_sound_effect.enable." },
+    { key: "ENABLE_AUDIO_ENHANCE", name: "Tăng cường âm thanh game", desc: "Bật persist.vivo.audio.feature.game_custom_sound_effect_enhancement.enable." },
+    { key: "ENABLE_AUDIO_SPATIAL", name: "Âm thanh không gian (Spatializer)", desc: "Bật persist.vivo.audio.feature.game_custom_sound_effect_spatializer.enable." }
   ];
 
   var SPACE_ITEMS = [
-    { key: "ENABLE_BYPASS_CHARGE", name: "Sạc nhánh (Bypass Charging)", desc: "Mở công tắc cấp nguồn trực tiếp khi chơi game." },
-    { key: "ENABLE_AUDIO", name: "Âm thanh game & Spatializer", desc: "Bật hiệu ứng âm thanh tùy chỉnh và không gian trong game." },
-    { key: "ENABLE_FPS_MONSTER", name: "Hiện FPS, Monster+ & Skin KPL", desc: "Giữ prop nền hiển thị FPS, KPL, VivoSync & G2M." }
+    { key: "ENABLE_MONSTER_PLUS", name: "Chế độ Monster+ (Prop nền)", desc: "Bật ro.vivo.support_monster_plus & combine (dùng cùng APK LSPosed Monster+)." },
+    { key: "ENABLE_FPS", name: "Hiện FPS trong Game Space", desc: "Bật persist.vivo.gamecube.support_fps=1 mở thanh theo dõi FPS." },
+    { key: "ENABLE_VIVOSYNC", name: "VivoSync (Đồng bộ khung hình)", desc: "Bật persist.sys.supportvivosync=1." },
+    { key: "ENABLE_G2M", name: "G2M (Game-to-Motion)", desc: "Bật persist.sys.support.g2m=1." }
   ];
 
   var toastTimer = null;
@@ -353,7 +368,7 @@
   function exec(cmd) {
     return new Promise(function (resolve, reject) {
       if (typeof ksu === "undefined" || !ksu || typeof ksu.exec !== "function") {
-        reject(new Error("Chỉ chạy trong KernelSU WebUI"));
+        reject(new Error("Chỉ chạy trong KernelSU / SukiSU WebUI"));
         return;
       }
       var cb = "__gc_cb_" + (++cbSeq) + "_" + Date.now();
@@ -424,12 +439,12 @@
 
   function applyState(data) {
     if (!data || !data.cfg) return;
-    document.getElementById("verBadge").textContent = data.version || "v1.3";
+    document.getElementById("verBadge").textContent = data.version || "v1.4";
     document.getElementById("stModel").textContent = data.model || "V2361A";
     var apkEl = document.getElementById("stApk");
     apkEl.textContent = data.apkInstalled ? "Đã cài" : "Chưa cài";
     apkEl.className = "stat-v " + (data.apkInstalled ? "ok" : "warn");
-    document.getElementById("stKpl").textContent = (data.kplFiles || 0) + " file";
+    document.getElementById("stGameCnt").textContent = (data.gameCount || 0) + " game";
     document.getElementById("stGames").textContent = data.games ? data.games : "(chưa có game nào)";
 
     var tkEl = document.getElementById("tkBadge");
@@ -480,6 +495,7 @@
 
   renderGroup("grpClock", CLOCK_ITEMS);
   renderGroup("grpPerf", PERF_ITEMS);
+  renderGroup("grpAudioCharge", AUDIO_CHARGE_ITEMS);
   renderGroup("grpSpace", SPACE_ITEMS);
 
   document.addEventListener("change", function (e) {
@@ -496,7 +512,7 @@
     markNeedRestart(true);
     runCtl(
       "set " + k + " " + v,
-      (v === "1" ? "Đã BẬT " : "Đã TẮT ") + label + " — hãy khởi động lại GameCube để áp dụng cài đặt"
+      (v === "1" ? "Đã BẬT " : "Đã TẮT ") + label + " — hãy khởi động lại GameCube để áp dụng"
     );
   });
 

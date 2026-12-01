@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# gamecube_z9(CN)_v1.3 - Khôi phục sạch cài đặt khi gỡ module
+# gamecube_z9(CN)_v1.4 - Khôi phục sạch cài đặt khi gỡ module
 
 MODDIR="${0%/*}"
 TOUCH_DB="/data/user/0/com.vivo.gamecube/databases/support_dimension_list.db"
@@ -8,8 +8,6 @@ TOUCH_ADDED="/data/adb/.gamecube_z9_touch_added"
 
 if command -v resetprop >/dev/null 2>&1; then
     for _p in \
-        perist.vivo.gamecube.kpl.support \
-        persist.vivo.gamecube.kpl.support \
         persist.vivo.game_bypass_charge_support \
         persist.vivo.all_bypass_charge_support \
         persist.sys.supportvivosync \

@@ -1,15 +1,10 @@
 # iQOO Z9 CN (V2361A / PD2361 / OriginOS 5) - Verified GameCube Props Only
-# Zero Q2/MEMC/XPQ/Camera dead props, zero thermal conflict with thermal_killer_z9
+# Zero /system mount, zero Q2/MEMC/XPQ dead props
 
 # Monster+ & FPS support
 ro.vivo.support_monster_plus=true
 ro.vivo.support_monster_plus_combine=true
 persist.vivo.gamecube.support_fps=1
-
-# KPL Skin & Esports Mode (/system/etc/gamecube/res/skin/kpl)
-# Note: GameCube.apk on V2361A literally reads "perist.vivo.gamecube.kpl.support" (vivo typo)
-perist.vivo.gamecube.kpl.support=1
-persist.vivo.gamecube.kpl.support=1
 
 # Bypass Charging (Sạc nhánh)
 persist.vivo.game_bypass_charge_support=1
@@ -24,7 +19,7 @@ persist.vivo.audio.feature.game_custom_sound_effect.enable=true
 persist.vivo.audio.feature.game_custom_sound_effect_enhancement.enable=true
 persist.vivo.audio.feature.game_custom_sound_effect_spatializer.enable=true
 
-# Software VSR & VAA (OFF by default for max GPU headroom; toggleable in KernelSU WebUI)
+# Software VSR & VAA (OFF by default for max GPU headroom; toggleable in WebUI)
 sys.game.vsr.pp.enable=0
 sys.game.vaa.gles.enable=0
 sys.game.vaa.vivo.enable=0

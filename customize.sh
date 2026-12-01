@@ -1,9 +1,13 @@
 #!/system/bin/sh
-# gamecube_z9(CN)_v1.3 - KernelSU installer hook
+# gamecube_z9(CN)_v1.4 - KernelSU / SukiSU installer hook (no /system mount)
 
 ui_print "========================================="
-ui_print "   gamecube_z9(CN)_v1.3 (iQOO Z9 CN)     "
+ui_print "   gamecube_z9(CN)_v1.4 (iQOO Z9 CN)     "
 ui_print "========================================="
+ui_print "- Không mount /system (đã gỡ bỏ Skin KPL)"
+
+# Remove legacy KPL mount dir if upgrading in-place from <=v1.3
+rm -rf /data/adb/modules/gamecube_z9_cn/system 2>/dev/null || true
 
 APK="$MODPATH/apk/GameCubeZ9MonsterPlus.apk"
 if [ -f "$APK" ]; then
