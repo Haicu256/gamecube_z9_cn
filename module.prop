@@ -1,7 +1,7 @@
 id=gamecube_z9_cn
-name=gamecube_z9(CN)_v1.4
-version=v1.4
-versionCode=140
+name=gamecube_z9(CN)_v1.4.1
+version=v1.4.1
+versionCode=141
 author=Custom Pure Build for iQOO Z9 CN (V2361A / PD2361)
 updateJson=https://raw.githubusercontent.com/Haicu256/gamecube_z9_cn/main/update.json
 description=Mở khóa full Game Space cho iQOO Z9 CN kèm WebUI tách riêng 21 nút bật/tắt độc lập (không mount /system, đã gỡ bỏ hoàn toàn Skin KPL): APK LSPosed Monster+ & Đấu giải, Hiện FPS, VivoSync, G2M, Sạc nhánh (game/toàn máy), Âm thanh game (tùy chỉnh/tăng cường/Spatializer), Cảm ứng Game chuyên sâu, Ổn định hình ảnh, VAA/VSR/AutoVRS, Touch Opt, perf_game_list, GPU Tuner, Driver GPU Prerelease, WALT latency, khóa trần GPU/CPU đồng bộ thermal_killer_z9.

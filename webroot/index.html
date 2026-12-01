@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-<title>GameCube Z9 CN v1.4</title>
+<title>GameCube Z9 CN v1.4.1</title>
 <style>
   :root {
     --bg: #0d1017;
@@ -244,7 +244,7 @@
 <body>
   <div class="header">
     <div class="title">GameCube Z9 CN</div>
-    <span class="badge" id="verBadge">v1.4</span>
+    <span class="badge" id="verBadge">v1.4.1</span>
   </div>
 
   <div class="card">
@@ -439,7 +439,7 @@
 
   function applyState(data) {
     if (!data || !data.cfg) return;
-    document.getElementById("verBadge").textContent = data.version || "v1.4";
+    document.getElementById("verBadge").textContent = data.version || "v1.4.1";
     document.getElementById("stModel").textContent = data.model || "V2361A";
     var apkEl = document.getElementById("stApk");
     apkEl.textContent = data.apkInstalled ? "Đã cài" : "Chưa cài";

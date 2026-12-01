@@ -1,4 +1,4 @@
-# gamecube_z9(CN)_v1.4
+# gamecube_z9(CN)_v1.4.1
 
 Pure, zero-bloat **KernelSU / SukiSU (with built-in WebUI) + LSPosed** Game Space module built specifically for **vivo iQOO Z9 CN (`V2361A` / `PD2361` / Snapdragon 7 Gen 3 `SM7550` / OriginOS 5)** — **0 background daemons, 0 `/system` mounts, 21 independent feature toggles**.
 
@@ -31,13 +31,13 @@ Module mở khóa toàn diện **Game Space (Siêu trò chơi)** kèm **WebUI t�
    - `Âm thanh game tùy chỉnh`, `Tăng cường âm thanh game`, `Âm thanh không gian (Spatializer)`.
 4. **Tính năng Game Space (4 nút tách riêng):**
    - `Chế độ Monster+ (prop nền)`, `Hiện FPS`, `VivoSync`, `G2M`.
-5. **APK LSPosed tích hợp (`GameCube Z9 Monster+` v1.1 — `12.7 KB`):**
-   - Tự cài khi flash và tự gỡ khi gỡ module; chỉ hook duy nhất `com.vivo.gamecube` để mở khóa nút Monster+ không cần quạt Bluetooth và Chế độ Đấu giải.
+5. **APK LSPosed tích hợp (`GameCube Z9 Monster+` v1.2 — `12.8 KB`):**
+   - Tự cài khi flash và tự gỡ khi gỡ module; chỉ hook duy nhất `com.vivo.gamecube` để mở khóa nút Monster+ không cần quạt Bluetooth và Chế độ Đấu giải (**mặc định TẮT**, chỉ bật khi tự gạt).
 
 ---
 
 ### 3. Cài đặt & Cập nhật
-1. Nếu đang cài bản `v1.3` (có `updateJson`), bấm thẳng nút **Cập nhật** ngay trong **SukiSU / KernelSU Manager**; hoặc tải `gamecube_z9.CN._v1.4.zip` tại **[Releases](https://github.com/Haicu256/gamecube_z9_cn/releases/latest)** rồi flash và **Soft Reboot**.
+1. Nếu đang cài bản `v1.3` / `v1.4` (có `updateJson`), bấm thẳng nút **Cập nhật** ngay trong **SukiSU / KernelSU Manager**; hoặc tải `gamecube_z9.CN._v1.4.1.zip` tại **[Releases](https://github.com/Haicu256/gamecube_z9_cn/releases/latest)** rồi flash và **Soft Reboot**.
 2. Mở **LSPosed → bật `GameCube Z9 Monster+`** (scope: `com.vivo.gamecube`).
 3. Mở **WebUI** của module trong SukiSU / KernelSU để bật/tắt riêng từng tính năng.
 

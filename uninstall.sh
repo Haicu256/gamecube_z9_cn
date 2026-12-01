@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# gamecube_z9(CN)_v1.4 - Khôi phục sạch cài đặt khi gỡ module
+# gamecube_z9(CN)_v1.4.1 - Khôi phục sạch cài đặt khi gỡ module
 
 MODDIR="${0%/*}"
 TOUCH_DB="/data/user/0/com.vivo.gamecube/databases/support_dimension_list.db"
@@ -52,7 +52,7 @@ fi
 [ -w /dev/cpuctl/top-app/cpu.uclamp.latency_sensitive ] && echo 0 > /dev/cpuctl/top-app/cpu.uclamp.latency_sensitive 2>/dev/null
 
 pm uninstall com.z9cn.gamecube.monsterplus >/dev/null 2>&1
-rm -f /data/adb/gamecube_z9.conf
+rm -f /data/adb/gamecube_z9.conf /data/adb/.gamecube_z9_esports_init
 
 # Restore stock GPU/CPU floors if thermal_killer_z9 is not managing them
 if [ ! -f /data/adb/modules/vivo_iqoo_thermal_killer/.daemon.lock ] || [ -f /data/adb/modules/vivo_iqoo_thermal_killer/toggle_off ]; then

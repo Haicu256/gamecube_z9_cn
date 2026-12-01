@@ -1,5 +1,9 @@
 package com.z9cn.gamecube.monsterplus;
 
+import android.content.ContentResolver;
+import android.content.Context;
+import android.content.SharedPreferences;
+import android.provider.Settings;
 import de.robv.android.xposed.IXposedHookLoadPackage;
 import de.robv.android.xposed.XC_MethodHook;
 import de.robv.android.xposed.XC_MethodReplacement;
@@ -117,6 +121,34 @@ public class MonsterPlusHook implements IXposedHookLoadPackage {
             hooked++;
         } catch (Throwable t) {
             XposedBridge.log(TAG + "skip z0#s0: " + t);
+        }
+
+        // 5. One-time init: ensure Esports / Competition Mode starts OFF by default
+        //    (stock CN ROM ships with gamecube_competition_mode_state=1; only turn ON when user manually toggles)
+        try {
+            XposedHelpers.findAndHookMethod("com.vivo.gameassistant.AssistantUIService", cl, "onCreate",
+                new XC_MethodHook() {
+                    @Override
+                    protected void beforeHookedMethod(MethodHookParam param) {
+                        try {
+                            Context ctx = (Context) param.thisObject;
+                            if (ctx == null) return;
+                            SharedPreferences sp = ctx.getSharedPreferences("z9cn_monsterplus_init", Context.MODE_PRIVATE);
+                            if (!sp.getBoolean("esports_default_off_v1", false)) {
+                                ContentResolver cr = ctx.getContentResolver();
+                                Settings.System.putInt(cr, "gamecube_competition_mode_state", 0);
+                                Settings.System.putInt(cr, "gamecube_competition_system_state", 0);
+                                sp.edit().putBoolean("esports_default_off_v1", true).apply();
+                                XposedBridge.log(TAG + "One-time init: set competition_mode default OFF (manual toggle only)");
+                            }
+                        } catch (Throwable inner) {
+                            XposedBridge.log(TAG + "esports default-off init err: " + inner);
+                        }
+                    }
+                });
+            hooked++;
+        } catch (Throwable t) {
+            XposedBridge.log(TAG + "skip AssistantUIService#onCreate: " + t);
         }
 
         XposedBridge.log(TAG + "Active in " + lpparam.processName + " (hooks=" + hooked + ")");

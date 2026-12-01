@@ -1,5 +1,5 @@
 #!/system/bin/sh
-# gamecube_z9(CN)_v1.4 - Config & WebUI backend controller
+# gamecube_z9(CN)_v1.4.1 - Config & WebUI backend controller
 # Zero background daemon, zero /system mount, 21 independent feature toggles
 # Persists toggles in /data/adb/gamecube_z9.conf
 
@@ -381,10 +381,20 @@ apply_all() {
         fi
     fi
 
-    # Ensure bundled Monster+/Esports LSPosed APK is installed
+    # One-time default OFF for Esports / Competition Mode (manual toggle only)
+    if [ ! -f /data/adb/.gamecube_z9_esports_init ]; then
+        settings put system gamecube_competition_mode_state 0 2>/dev/null
+        settings put system gamecube_competition_system_state 0 2>/dev/null
+        touch /data/adb/.gamecube_z9_esports_init 2>/dev/null
+    fi
+
+    # Ensure bundled Monster+/Esports LSPosed APK (v1.2 / versionCode 102) is installed/upgraded
     _apk="$MODDIR/apk/GameCubeZ9MonsterPlus.apk"
-    if [ -f "$_apk" ] && ! pm path com.z9cn.gamecube.monsterplus >/dev/null 2>&1; then
-        pm install -r "$_apk" >/dev/null 2>&1
+    if [ -f "$_apk" ]; then
+        _apk_ver=$(dumpsys package com.z9cn.gamecube.monsterplus 2>/dev/null | sed -n 's/.*versionCode=\([0-9]*\).*/\1/p' | head -n 1)
+        if [ -z "$_apk_ver" ] || [ "$_apk_ver" -lt 102 ] 2>/dev/null; then
+            pm install -r "$_apk" >/dev/null 2>&1
+        fi
     fi
 }
 
@@ -493,7 +503,7 @@ emit_json() {
         _cpu_locked=1
     fi
 
-    printf '{"version":"v1.4","model":"%s","apkInstalled":%s,"gameCount":%s,"games":"%s","waltLive":%s,"autovrsLive":%s,"vaaList":"%s","vsrList":"%s","drvList":"%s","picStabList":"%s","tkLinked":%s,"hw":{"gpuLocked":%s,"cpuLocked":%s,"gpuCur":%s,"gpuMax":%s,"p0":%s,"p4":%s,"p7":%s},"cfg":{"ENABLE_VAA":%s,"ENABLE_VSR":%s,"ENABLE_AUTOVRS":%s,"ENABLE_PIC_STABILITY":%s,"ENABLE_GPU_TUNER":%s,"ENABLE_GPU_DRIVER":%s,"ENABLE_PERF_LIST":%s,"ENABLE_WALT_LATENCY":%s,"ENABLE_TOUCH_OPT":%s,"ENABLE_TOUCH_PRO":%s,"ENABLE_BYPASS_GAME":%s,"ENABLE_BYPASS_ALL":%s,"ENABLE_AUDIO_CUSTOM":%s,"ENABLE_AUDIO_ENHANCE":%s,"ENABLE_AUDIO_SPATIAL":%s,"ENABLE_MONSTER_PLUS":%s,"ENABLE_FPS":%s,"ENABLE_VIVOSYNC":%s,"ENABLE_G2M":%s,"LOCK_GPU_MAX":%s,"LOCK_CPU_MAX":%s}}\n' \
+    printf '{"version":"v1.4.1","model":"%s","apkInstalled":%s,"gameCount":%s,"games":"%s","waltLive":%s,"autovrsLive":%s,"vaaList":"%s","vsrList":"%s","drvList":"%s","picStabList":"%s","tkLinked":%s,"hw":{"gpuLocked":%s,"cpuLocked":%s,"gpuCur":%s,"gpuMax":%s,"p0":%s,"p4":%s,"p7":%s},"cfg":{"ENABLE_VAA":%s,"ENABLE_VSR":%s,"ENABLE_AUTOVRS":%s,"ENABLE_PIC_STABILITY":%s,"ENABLE_GPU_TUNER":%s,"ENABLE_GPU_DRIVER":%s,"ENABLE_PERF_LIST":%s,"ENABLE_WALT_LATENCY":%s,"ENABLE_TOUCH_OPT":%s,"ENABLE_TOUCH_PRO":%s,"ENABLE_BYPASS_GAME":%s,"ENABLE_BYPASS_ALL":%s,"ENABLE_AUDIO_CUSTOM":%s,"ENABLE_AUDIO_ENHANCE":%s,"ENABLE_AUDIO_SPATIAL":%s,"ENABLE_MONSTER_PLUS":%s,"ENABLE_FPS":%s,"ENABLE_VIVOSYNC":%s,"ENABLE_G2M":%s,"LOCK_GPU_MAX":%s,"LOCK_CPU_MAX":%s}}\n' \
         "$_model" "$_apk_ok" "$_game_cnt" "$_games" "$_walt" "$_autovrs" "$_vaa_wl" "$_vsr_wl" "$_drv_wl" "$_ps_wl" \
         "$_tk_linked" "$_gpu_locked" "$_cpu_locked" "${_gcur:-0}" "${_gmax:-975}" "${_p0c:-0}" "${_p4c:-0}" "${_p7c:-0}" \
         "$ENABLE_VAA" "$ENABLE_VSR" "$ENABLE_AUTOVRS" "$ENABLE_PIC_STABILITY" "$ENABLE_GPU_TUNER" "$ENABLE_GPU_DRIVER" \
@@ -566,6 +576,8 @@ case "$1" in
         ENABLE_VIVOSYNC=1
         ENABLE_G2M=1
         save_conf
+        settings put system gamecube_competition_mode_state 0 2>/dev/null
+        settings put system gamecube_competition_system_state 0 2>/dev/null
         apply_all
         set_gpu_lock 0
         set_cpu_lock 0

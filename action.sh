@@ -1,9 +1,9 @@
 #!/system/bin/sh
-# gamecube_z9(CN)_v1.4 - Action: Áp dụng lại cấu hình + đồng bộ Game Space
+# gamecube_z9(CN)_v1.4.1 - Action: Áp dụng lại cấu hình + đồng bộ Game Space
 
 MODDIR="${0%/*}"
 
-echo "=== gamecube_z9(CN)_v1.4 ==="
+echo "=== gamecube_z9(CN)_v1.4.1 ==="
 echo "Đang áp dụng cấu hình & đồng bộ game từ Game Space..."
 
 sh "$MODDIR/gc_ctl.sh" apply >/dev/null 2>&1

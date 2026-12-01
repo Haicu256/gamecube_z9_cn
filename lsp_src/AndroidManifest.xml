@@ -1,8 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <manifest xmlns:android="http://schemas.android.com/apk/res/android"
     package="com.z9cn.gamecube.monsterplus"
-    android:versionCode="101"
-    android:versionName="1.1">
+    android:versionCode="102"
+    android:versionName="1.2">
 
     <uses-sdk android:minSdkVersion="29" android:targetSdkVersion="35" />
 
@@ -15,7 +15,7 @@
             android:value="true" />
         <meta-data
             android:name="xposeddescription"
-            android:value="Mở khóa Monster+, Chế độ Đấu giải (Esports) và Âm thanh game cho mọi game trong Game Space trên iQOO Z9 CN (chỉ hook com.vivo.gamecube, không xung đột thermal_killer_z9)." />
+            android:value="Mở khóa Monster+, Chế độ Đấu giải (Esports — mặc định TẮT, chỉ bật khi tự gạt) và Âm thanh game cho mọi game trong Game Space trên iQOO Z9 CN (chỉ hook com.vivo.gamecube)." />
         <meta-data
             android:name="xposedminversion"
             android:value="82" />

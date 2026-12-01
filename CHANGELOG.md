@@ -1,5 +1,11 @@
 # Nhật ký thay đổi
 
+## v1.4.1 (versionCode 141)
+- **Cập nhật APK LSPosed `GameCube Z9 Monster+` lên `v1.2` (`versionCode=102`):**
+  - Chế độ **Thể thao điện tử / Đấu giải (`COMPETITION_MODE`)** được mở khóa trong thanh Game Space nhưng **mặc định TẮT** khi vào game — chỉ bật khi người dùng tự gạt tay (sửa hành vi ROM CN gốc bật sẵn `gamecube_competition_mode_state=1` & `gamecube_competition_system_state=1`).
+  - Khởi tạo mặc định TẮT **1 lần duy nhất** (`SharedPreferences` + marker `/data/adb/.gamecube_z9_esports_init`), không ghi đè lựa chọn nếu bạn tự bật lại sau này.
+- **Tự động nâng cấp APK trong `gc_ctl.sh`:** Nếu bản cài trên máy cũ hơn `versionCode=102`, `service.sh` / `gc_ctl.sh apply` sẽ tự cập nhật lên `v1.2` bằng cùng chữ ký (giữ nguyên cấu hình LSPosed).
+
 ## v1.4 (versionCode 140)
 - **Gỡ bỏ hoàn toàn Skin KPL & mount `/system`:** Xóa 393 tệp tài nguyên `/system/etc/gamecube/res/skin/kpl` và cả 2 prop KPL (`perist`/`persist.vivo.gamecube.kpl.support`). Module không còn mount phân vùng hệ thống (nhẹ ~98%, Soft Reboot nhanh hơn).
 - **Tách riêng 21 nút bật/tắt độc lập trong WebUI:**
