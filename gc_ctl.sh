@@ -33,6 +33,7 @@ ENABLE_MONSTER_PLUS=1
 ENABLE_FPS=1
 ENABLE_VIVOSYNC=1
 ENABLE_G2M=1
+UI_LANG=auto
 
 run_resetprop() {
     if command -v resetprop >/dev/null 2>&1; then
@@ -80,6 +81,10 @@ load_conf() {
             ENABLE_GPU_TUNER="$ENABLE_GPU_DRIVER"
         fi
     fi
+    case "$UI_LANG" in
+        auto|vi|en|ru|zh|zh-TW) ;;
+        *) UI_LANG=auto ;;
+    esac
 }
 
 save_conf() {
@@ -103,6 +108,7 @@ ENABLE_MONSTER_PLUS=$ENABLE_MONSTER_PLUS
 ENABLE_FPS=$ENABLE_FPS
 ENABLE_VIVOSYNC=$ENABLE_VIVOSYNC
 ENABLE_G2M=$ENABLE_G2M
+UI_LANG=$UI_LANG
 EOF
     chmod 0644 "$CONF" 2>/dev/null
 }
@@ -503,9 +509,12 @@ emit_json() {
         _cpu_locked=1
     fi
 
-    printf '{"version":"v1.4.1","model":"%s","apkInstalled":%s,"gameCount":%s,"games":"%s","waltLive":%s,"autovrsLive":%s,"vaaList":"%s","vsrList":"%s","drvList":"%s","picStabList":"%s","tkLinked":%s,"hw":{"gpuLocked":%s,"cpuLocked":%s,"gpuCur":%s,"gpuMax":%s,"p0":%s,"p4":%s,"p7":%s},"cfg":{"ENABLE_VAA":%s,"ENABLE_VSR":%s,"ENABLE_AUTOVRS":%s,"ENABLE_PIC_STABILITY":%s,"ENABLE_GPU_TUNER":%s,"ENABLE_GPU_DRIVER":%s,"ENABLE_PERF_LIST":%s,"ENABLE_WALT_LATENCY":%s,"ENABLE_TOUCH_OPT":%s,"ENABLE_TOUCH_PRO":%s,"ENABLE_BYPASS_GAME":%s,"ENABLE_BYPASS_ALL":%s,"ENABLE_AUDIO_CUSTOM":%s,"ENABLE_AUDIO_ENHANCE":%s,"ENABLE_AUDIO_SPATIAL":%s,"ENABLE_MONSTER_PLUS":%s,"ENABLE_FPS":%s,"ENABLE_VIVOSYNC":%s,"ENABLE_G2M":%s,"LOCK_GPU_MAX":%s,"LOCK_CPU_MAX":%s}}\n' \
+    _sys_locale=$(getprop persist.sys.locale 2>/dev/null | tr -cd 'A-Za-z0-9_-')
+    [ -z "$_sys_locale" ] && _sys_locale=$(getprop ro.product.locale 2>/dev/null | tr -cd 'A-Za-z0-9_-')
+
+    printf '{"version":"v1.4.1","model":"%s","apkInstalled":%s,"gameCount":%s,"games":"%s","waltLive":%s,"autovrsLive":%s,"vaaList":"%s","vsrList":"%s","drvList":"%s","picStabList":"%s","tkLinked":%s,"SYSTEM_LOCALE":"%s","ui_lang":"%s","hw":{"gpuLocked":%s,"cpuLocked":%s,"gpuCur":%s,"gpuMax":%s,"p0":%s,"p4":%s,"p7":%s},"cfg":{"ENABLE_VAA":%s,"ENABLE_VSR":%s,"ENABLE_AUTOVRS":%s,"ENABLE_PIC_STABILITY":%s,"ENABLE_GPU_TUNER":%s,"ENABLE_GPU_DRIVER":%s,"ENABLE_PERF_LIST":%s,"ENABLE_WALT_LATENCY":%s,"ENABLE_TOUCH_OPT":%s,"ENABLE_TOUCH_PRO":%s,"ENABLE_BYPASS_GAME":%s,"ENABLE_BYPASS_ALL":%s,"ENABLE_AUDIO_CUSTOM":%s,"ENABLE_AUDIO_ENHANCE":%s,"ENABLE_AUDIO_SPATIAL":%s,"ENABLE_MONSTER_PLUS":%s,"ENABLE_FPS":%s,"ENABLE_VIVOSYNC":%s,"ENABLE_G2M":%s,"LOCK_GPU_MAX":%s,"LOCK_CPU_MAX":%s}}\n' \
         "$_model" "$_apk_ok" "$_game_cnt" "$_games" "$_walt" "$_autovrs" "$_vaa_wl" "$_vsr_wl" "$_drv_wl" "$_ps_wl" \
-        "$_tk_linked" "$_gpu_locked" "$_cpu_locked" "${_gcur:-0}" "${_gmax:-975}" "${_p0c:-0}" "${_p4c:-0}" "${_p7c:-0}" \
+        "$_tk_linked" "$_sys_locale" "$UI_LANG" "$_gpu_locked" "$_cpu_locked" "${_gcur:-0}" "${_gmax:-975}" "${_p0c:-0}" "${_p4c:-0}" "${_p7c:-0}" \
         "$ENABLE_VAA" "$ENABLE_VSR" "$ENABLE_AUTOVRS" "$ENABLE_PIC_STABILITY" "$ENABLE_GPU_TUNER" "$ENABLE_GPU_DRIVER" \
         "$ENABLE_PERF_LIST" "$ENABLE_WALT_LATENCY" "$ENABLE_TOUCH_OPT" "$ENABLE_TOUCH_PRO" \
         "$ENABLE_BYPASS_GAME" "$ENABLE_BYPASS_ALL" "$ENABLE_AUDIO_CUSTOM" "$ENABLE_AUDIO_ENHANCE" "$ENABLE_AUDIO_SPATIAL" \
@@ -525,6 +534,20 @@ case "$1" in
         load_conf
         _k="$2"
         _v="$3"
+        if [ "$_k" = "ui_lang" ] || [ "$_k" = "UI_LANG" ]; then
+            case "$_v" in
+                auto|vi|en|ru|zh|zh-TW)
+                    UI_LANG="$_v"
+                    save_conf
+                    emit_json
+                    ;;
+                *)
+                    echo '{"error":"invalid_value"}'
+                    exit 1
+                    ;;
+            esac
+            exit 0
+        fi
         case "$_v" in
             0|1) ;;
             *) echo '{"error":"invalid_value"}'; exit 1 ;;
@@ -555,6 +578,7 @@ case "$1" in
         echo '{"ok":true}'
         ;;
     reset)
+        load_conf
         rm -f "$CONF"
         ENABLE_VAA=0
         ENABLE_VSR=0
@@ -584,7 +608,7 @@ case "$1" in
         emit_json
         ;;
     *)
-        echo "Usage: $0 {status|apply|sync|set <KEY> <0|1>|restart_gc|reset}"
+        echo "Usage: $0 {status|apply|sync|set <KEY> <0|1>|set ui_lang <auto|vi|en|ru|zh|zh-TW>|restart_gc|reset}"
         exit 1
         ;;
 esac

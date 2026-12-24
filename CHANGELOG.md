@@ -1,5 +1,8 @@
 # Nhật ký thay đổi
 
+## v1.4.2 (versionCode 142)
+- **WebUI đa ngôn ngữ (5 ngôn ngữ):** Hỗ trợ đầy đủ **Tiếng Việt (`vi`), English (`en`), Русский (`ru`), 简体中文 (`zh`), 繁體中文 (`zh-TW`)** qua `webroot/i18n.js` (tự nhận ngôn ngữ hệ thống + nút chuyển ngôn ngữ lưu `localStorage`).
+
 ## v1.4.1 (versionCode 141)
 - **Cập nhật APK LSPosed `GameCube Z9 Monster+` lên `v1.2` (`versionCode=102`):**
   - Chế độ **Thể thao điện tử / Đấu giải (`COMPETITION_MODE`)** được mở khóa trong thanh Game Space nhưng **mặc định TẮT** khi vào game — chỉ bật khi người dùng tự gạt tay (sửa hành vi ROM CN gốc bật sẵn `gamecube_competition_mode_state=1` & `gamecube_competition_system_state=1`).

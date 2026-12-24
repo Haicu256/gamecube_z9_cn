@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="en">
 <head>
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
@@ -22,24 +22,55 @@
     padding: 16px 14px 40px;
     background: var(--bg);
     color: var(--text);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "PingFang SC", "PingFang TC", "Microsoft JhengHei", "Noto Sans CJK SC", "Noto Sans CJK TC", sans-serif;
     line-height: 1.4;
   }
   .header {
     display: flex;
     align-items: center;
     justify-content: space-between;
+    flex-wrap: wrap;
+    gap: 8px;
     margin-bottom: 14px;
   }
-  .title { font-size: 20px; font-weight: 700; letter-spacing: 0.2px; }
+  .header-brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .title { font-size: 19px; font-weight: 700; letter-spacing: 0.2px; }
   .badge {
     font-size: 11px;
     font-weight: 700;
-    padding: 4px 9px;
+    padding: 3px 8px;
     border-radius: 999px;
     background: var(--accent-dim);
     color: var(--accent);
     border: 1px solid rgba(245, 185, 66, 0.35);
+    flex-shrink: 0;
+  }
+  .lang-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    border: 1px solid var(--card-border);
+    background: #161b26;
+    color: var(--text);
+    border-radius: 999px;
+    padding: 6px 11px;
+    font-size: 12px;
+    font-weight: 600;
+    cursor: pointer;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .lang-btn:active { opacity: 0.75; }
+  .lang-btn svg {
+    width: 14px;
+    height: 14px;
+    color: var(--accent);
+    flex-shrink: 0;
   }
   .card {
     background: var(--card);
@@ -100,6 +131,7 @@
     text-align: center;
   }
   .btn:active { opacity: 0.75; }
+  .btn:disabled, .btn-mini:disabled { opacity: 0.5; cursor: default; }
   .btn-primary {
     background: var(--accent);
     color: #14110a;
@@ -219,6 +251,95 @@
     margin-top: 6px;
     text-align: center;
   }
+  .modal-backdrop {
+    position: fixed;
+    inset: 0;
+    background: rgba(6, 9, 15, 0.72);
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    padding: 14px;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.18s ease;
+    z-index: 120;
+  }
+  .modal-backdrop.open {
+    opacity: 1;
+    pointer-events: auto;
+  }
+  .modal-sheet {
+    width: 100%;
+    max-width: 440px;
+    background: var(--card);
+    border: 1px solid var(--card-border);
+    border-radius: 18px;
+    padding: 14px;
+    box-shadow: 0 14px 36px rgba(0, 0, 0, 0.55);
+    transform: translateY(16px);
+    transition: transform 0.18s ease;
+  }
+  .modal-backdrop.open .modal-sheet {
+    transform: translateY(0);
+  }
+  .modal-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    margin-bottom: 10px;
+  }
+  .modal-title {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--text);
+  }
+  .lang-list {
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  .lang-opt {
+    width: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    text-align: left;
+    border: 1px solid #232b3d;
+    background: #10141d;
+    color: var(--text);
+    border-radius: 12px;
+    padding: 10px 12px;
+    cursor: pointer;
+  }
+  .lang-opt:active { opacity: 0.78; }
+  .lang-opt.active {
+    border-color: rgba(245, 185, 66, 0.75);
+    background: var(--accent-dim);
+  }
+  .lang-opt-main {
+    display: flex;
+    flex-direction: column;
+    min-width: 0;
+  }
+  .lang-opt-name {
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .lang-opt-sub {
+    font-size: 11px;
+    color: var(--muted);
+    margin-top: 2px;
+  }
+  .lang-opt.active .lang-opt-sub { color: #d8c28b; }
+  .lang-opt-check {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--accent);
+    flex-shrink: 0;
+  }
   #toast {
     position: fixed;
     left: 50%;
@@ -233,7 +354,7 @@
     font-weight: 600;
     box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
     transition: transform 0.2s ease;
-    z-index: 99;
+    z-index: 150;
     max-width: calc(100vw - 28px);
     text-align: center;
     line-height: 1.35;
@@ -243,113 +364,165 @@
 </head>
 <body>
   <div class="header">
-    <div class="title">GameCube Z9 CN</div>
-    <span class="badge" id="verBadge">v1.4.1</span>
+    <div class="header-brand">
+      <div class="title">GameCube Z9 CN</div>
+      <span class="badge" id="verBadge">v1.4.1</span>
+    </div>
+    <button type="button" class="lang-btn" id="btnLang" aria-haspopup="dialog" aria-controls="langModal">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <circle cx="12" cy="12" r="10"></circle>
+        <line x1="2" y1="12" x2="22" y2="12"></line>
+        <path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"></path>
+      </svg>
+      <span id="langBtnText">...</span>
+    </button>
   </div>
 
   <div class="card">
-    <div class="section-title">Trạng thái hệ thống</div>
+    <div class="section-title" data-i18n="secStatus">...</div>
     <div class="stats">
       <div class="stat">
-        <div class="stat-k">Thiết bị</div>
+        <div class="stat-k" data-i18n="lblDevice">...</div>
         <div class="stat-v" id="stModel">...</div>
       </div>
       <div class="stat">
-        <div class="stat-k">APK Monster+</div>
+        <div class="stat-k" data-i18n="lblApk">...</div>
         <div class="stat-v" id="stApk">...</div>
       </div>
       <div class="stat">
-        <div class="stat-k">Game Space</div>
+        <div class="stat-k" data-i18n="lblGameSpace">...</div>
         <div class="stat-v" id="stGameCnt">...</div>
       </div>
     </div>
     <div class="games-box">
-      <strong>Game đã đồng bộ:</strong> <span id="stGames">Đang tải...</span>
+      <strong data-i18n="lblSyncedGames">...</strong> <span id="stGames">...</span>
     </div>
     <div class="btn-row">
-      <button class="btn btn-primary" id="btnSync">Đồng bộ Game Space</button>
-      <button class="btn" id="btnRestart">Khởi động lại GameCube</button>
-      <button class="btn btn-full" id="btnReset">Khôi phục cài đặt mặc định</button>
+      <button type="button" class="btn btn-primary ctrl-btn" id="btnSync" data-i18n="btnSync">...</button>
+      <button type="button" class="btn ctrl-btn" id="btnRestart" data-i18n="btnRestart">...</button>
+      <button type="button" class="btn btn-full ctrl-btn" id="btnReset" data-i18n="btnReset">...</button>
     </div>
-    <div class="restart-hint" id="restartHint">
-      Hãy bấm <strong>Khởi động lại GameCube</strong> để áp dụng cài đặt sau khi bật/tắt chức năng.
-    </div>
+    <div class="restart-hint" id="restartHint">...</div>
   </div>
 
   <div class="card">
     <div class="section-head">
-      <div class="section-title">Giữ xung trần GPU / CPU</div>
-      <span class="pill" id="tkBadge">Đang quét...</span>
+      <div class="section-title" data-i18n="secClock">...</div>
+      <span class="pill" id="tkBadge">...</span>
     </div>
     <div class="hw-bar">
-      <div id="hwReadout">Đang quét xung thực tế...</div>
-      <button class="btn-mini" id="btnRescan">Quét lại</button>
+      <div id="hwReadout">...</div>
+      <button type="button" class="btn-mini ctrl-btn" id="btnRescan" data-i18n="btnRescan">...</button>
     </div>
     <div id="grpClock"></div>
   </div>
 
   <div class="card">
-    <div class="section-title">Đồ họa &amp; Hiệu năng GPU / CPU</div>
+    <div class="section-title" data-i18n="secPerf">...</div>
     <div id="grpPerf"></div>
   </div>
 
   <div class="card">
-    <div class="section-title">Âm thanh &amp; Sạc nhánh</div>
+    <div class="section-title" data-i18n="secAudioCharge">...</div>
     <div id="grpAudioCharge"></div>
   </div>
 
   <div class="card">
-    <div class="section-title">Tính năng Game Space</div>
+    <div class="section-title" data-i18n="secSpace">...</div>
     <div id="grpSpace"></div>
   </div>
 
   <div class="note">
-    0 tiến trình chạy ngầm · 0 mount /system · 21 công tắc độc lập<br />
-    Mẹo: Một số thay đổi prop/DB cần bấm "Khởi động lại GameCube" để giao diện cập nhật.
+    <span id="footerLine1">...</span><br />
+    <span id="footerLine2">...</span>
+  </div>
+
+  <div class="modal-backdrop" id="langModal" role="dialog" aria-modal="true" aria-labelledby="langModalTitle">
+    <div class="modal-sheet">
+      <div class="modal-head">
+        <div class="modal-title" id="langModalTitle">...</div>
+        <button type="button" class="btn-mini" id="btnLangClose">...</button>
+      </div>
+      <div class="lang-list" id="langList"></div>
+    </div>
   </div>
 
   <div id="toast"></div>
 
+<script src="i18n.js"></script>
 <script>
 (function () {
   "use strict";
 
   var CTL = "/data/adb/modules/gamecube_z9_cn/gc_ctl.sh";
+  var LANG_STORAGE_KEY = "gc_z9_ui_lang";
+  var I18N = window.GC_I18N;
   var cbSeq = 0;
   var busy = false;
+  var lastData = null;
+  var deviceLocale = "";
+  var uiLangPref = "auto";
+  var currentLang = "en";
+  var userChangedLangInSession = false;
 
   var CLOCK_ITEMS = [
-    { key: "LOCK_GPU_MAX", danger: true, name: "Khóa trần GPU (975 MHz)", desc: "Giữ sàn min_pwrlevel=0 (tốn pin/nóng hơn). Áp dụng tức thì, tự đồng bộ thermal_killer_z9." },
-    { key: "LOCK_CPU_MAX", danger: true, name: "Khóa trần CPU (1.80 / 2.40 / 2.63 GHz)", desc: "Giữ sàn 3 cụm CPU ở mức trần (khuyên dùng kèm sò lạnh). Áp dụng tức thì." }
+    { key: "LOCK_GPU_MAX", danger: true },
+    { key: "LOCK_CPU_MAX", danger: true }
   ];
 
   var PERF_ITEMS = [
-    { key: "ENABLE_VAA", name: "VAA (Khử răng cưa vivo)", desc: "Làm mịn viền game qua GLES/Vulkan. Tắt để giảm nhẹ tải GPU." },
-    { key: "ENABLE_VSR", name: "VSR (Siêu độ phân giải mềm)", desc: "Làm nét hậu kỳ khung hình 720p. Tắt để GPU nhẹ tải tối đa." },
-    { key: "ENABLE_AUTOVRS", name: "AutoVRS (Giảm nét rìa GPU)", desc: "Khuyên TẮT: tiết kiệm GPU nhẹ nhưng hay làm mờ vùng rìa hình." },
-    { key: "ENABLE_PIC_STABILITY", name: "Ổn định hình ảnh (*#*#669#*#*)", desc: "Mặc định TẮT: bật để thêm game vào danh sách tắt bộ lọc đồ họa chống lỗi hình; tắt sẽ xóa sạch danh sách." },
-    { key: "ENABLE_GPU_TUNER", name: "Adreno GPU Tuner", desc: "Bật GPUTUNER_SWITCH cho công cụ tinh chỉnh GPU Adreno." },
-    { key: "ENABLE_GPU_DRIVER", name: "Driver GPU Prerelease (Qualcomm)", desc: "Dùng driver đồ họa game chính hãng Qualcomm (/vendor) cho mọi game trong Game Space." },
-    { key: "ENABLE_PERF_LIST", name: "Đồng bộ perf_game_list", desc: "Đưa game VN/quốc tế trong Game Space vào danh sách hiệu năng ROM CN." },
-    { key: "ENABLE_WALT_LATENCY", name: "WALT Latency (Ưu tiên độ trễ CPU)", desc: "Bật cpu.uclamp.latency_sensitive=1 giảm khựng 1% low FPS mà không khóa xung khi nghỉ." },
-    { key: "ENABLE_TOUCH_OPT", name: "Touch Opt (Tối ưu cảm ứng)", desc: "Bật sys.game.touch.opt.enable tinh chỉnh độ nhạy cảm ứng game." },
-    { key: "ENABLE_TOUCH_PRO", name: "Cảm ứng Game chuyên sâu (Game Space)", desc: "Mở ro.vivo.touch.game_para_adjust=1 và tự thêm mọi game vào danh sách 3 thanh trượt độ nhạy cảm ứng." }
+    { key: "ENABLE_VAA" },
+    { key: "ENABLE_VSR" },
+    { key: "ENABLE_AUTOVRS" },
+    { key: "ENABLE_PIC_STABILITY" },
+    { key: "ENABLE_GPU_TUNER" },
+    { key: "ENABLE_GPU_DRIVER" },
+    { key: "ENABLE_PERF_LIST" },
+    { key: "ENABLE_WALT_LATENCY" },
+    { key: "ENABLE_TOUCH_OPT" },
+    { key: "ENABLE_TOUCH_PRO" }
   ];
 
   var AUDIO_CHARGE_ITEMS = [
-    { key: "ENABLE_BYPASS_GAME", name: "Sạc nhánh trong game", desc: "Bật persist.vivo.game_bypass_charge_support=1 cấp nguồn trực tiếp khi chơi game." },
-    { key: "ENABLE_BYPASS_ALL", name: "Sạc nhánh toàn hệ thống", desc: "Bật persist.vivo.all_bypass_charge_support=1 mở rộng sạc nhánh ngoài Game Space." },
-    { key: "ENABLE_AUDIO_CUSTOM", name: "Âm thanh game tùy chỉnh", desc: "Bật persist.vivo.audio.feature.game_custom_sound_effect.enable." },
-    { key: "ENABLE_AUDIO_ENHANCE", name: "Tăng cường âm thanh game", desc: "Bật persist.vivo.audio.feature.game_custom_sound_effect_enhancement.enable." },
-    { key: "ENABLE_AUDIO_SPATIAL", name: "Âm thanh không gian (Spatializer)", desc: "Bật persist.vivo.audio.feature.game_custom_sound_effect_spatializer.enable." }
+    { key: "ENABLE_BYPASS_GAME" },
+    { key: "ENABLE_BYPASS_ALL" },
+    { key: "ENABLE_AUDIO_CUSTOM" },
+    { key: "ENABLE_AUDIO_ENHANCE" },
+    { key: "ENABLE_AUDIO_SPATIAL" }
   ];
 
   var SPACE_ITEMS = [
-    { key: "ENABLE_MONSTER_PLUS", name: "Chế độ Monster+ (Prop nền)", desc: "Bật ro.vivo.support_monster_plus & combine (dùng cùng APK LSPosed Monster+)." },
-    { key: "ENABLE_FPS", name: "Hiện FPS trong Game Space", desc: "Bật persist.vivo.gamecube.support_fps=1 mở thanh theo dõi FPS." },
-    { key: "ENABLE_VIVOSYNC", name: "VivoSync (Đồng bộ khung hình)", desc: "Bật persist.sys.supportvivosync=1." },
-    { key: "ENABLE_G2M", name: "G2M (Game-to-Motion)", desc: "Bật persist.sys.support.g2m=1." }
+    { key: "ENABLE_MONSTER_PLUS" },
+    { key: "ENABLE_FPS" },
+    { key: "ENABLE_VIVOSYNC" },
+    { key: "ENABLE_G2M" }
   ];
+
+  function escHtml(s) {
+    return String(s == null ? "" : s)
+      .replace(/&/g, "&amp;")
+      .replace(/</g, "&lt;")
+      .replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;");
+  }
+
+  function t(key, vars) {
+    return I18N.getText(currentLang, key, vars);
+  }
+
+  function readStoredLang() {
+    try {
+      var v = window.localStorage ? window.localStorage.getItem(LANG_STORAGE_KEY) : null;
+      if (v && I18N.isValidPref(v)) return v;
+    } catch (e) {}
+    return "auto";
+  }
+
+  function writeStoredLang(pref) {
+    try {
+      if (window.localStorage) window.localStorage.setItem(LANG_STORAGE_KEY, pref);
+    } catch (e) {}
+  }
 
   var toastTimer = null;
   function toast(msg, ms) {
@@ -365,10 +538,14 @@
     if (btn) btn.classList.toggle("btn-attn", !!need);
   }
 
+  function hasKsuExec() {
+    return typeof ksu !== "undefined" && ksu && typeof ksu.exec === "function";
+  }
+
   function exec(cmd) {
     return new Promise(function (resolve, reject) {
-      if (typeof ksu === "undefined" || !ksu || typeof ksu.exec !== "function") {
-        reject(new Error("Chỉ chạy trong KernelSU / SukiSU WebUI"));
+      if (!hasKsuExec()) {
+        reject(new Error(t("errKsuOnly")));
         return;
       }
       var cb = "__gc_cb_" + (++cbSeq) + "_" + Date.now();
@@ -377,7 +554,7 @@
         if (!done) {
           done = true;
           try { delete window[cb]; } catch (e) {}
-          reject(new Error("Hết thời gian chờ lệnh"));
+          reject(new Error(t("errTimeout")));
         }
       }, 10000);
 
@@ -410,26 +587,110 @@
 
   function renderGroup(containerId, items) {
     var box = document.getElementById(containerId);
+    var prevChecked = {};
+    var oldInputs = box.querySelectorAll('input[type="checkbox"]');
+    for (var i = 0; i < oldInputs.length; i++) {
+      if (oldInputs[i].dataset && oldInputs[i].dataset.key) {
+        prevChecked[oldInputs[i].dataset.key] = oldInputs[i].checked;
+      }
+    }
+
     box.innerHTML = "";
     items.forEach(function (it) {
       var row = document.createElement("div");
       row.className = "row";
+      var checkedAttr = prevChecked[it.key] ? " checked" : "";
+      var disabledAttr = busy ? " disabled" : "";
       row.innerHTML =
         '<div class="row-info">' +
-          '<div class="row-name">' + it.name + '</div>' +
-          '<div class="row-desc">' + it.desc + '</div>' +
+          '<div class="row-name">' + escHtml(t("feat_" + it.key + "_name")) + '</div>' +
+          '<div class="row-desc">' + escHtml(t("feat_" + it.key + "_desc")) + '</div>' +
         '</div>' +
         '<label class="switch' + (it.danger ? ' danger' : '') + '">' +
-          '<input type="checkbox" id="sw_' + it.key + '" data-key="' + it.key + '" />' +
+          '<input type="checkbox" id="sw_' + it.key + '" data-key="' + it.key + '"' + checkedAttr + disabledAttr + ' />' +
           '<span class="slider"></span>' +
         '</label>';
       box.appendChild(row);
     });
   }
 
+  function renderAllGroups() {
+    renderGroup("grpClock", CLOCK_ITEMS);
+    renderGroup("grpPerf", PERF_ITEMS);
+    renderGroup("grpAudioCharge", AUDIO_CHARGE_ITEMS);
+    renderGroup("grpSpace", SPACE_ITEMS);
+  }
+
+  function renderLangModal() {
+    document.getElementById("langModalTitle").textContent = t("langModalTitle");
+    document.getElementById("btnLangClose").textContent = t("langModalClose");
+
+    var detectedRaw = I18N.detectSystemLocale(deviceLocale);
+    var detectedCode = I18N.mapLocaleToLang(detectedRaw);
+    var detectedNative = (I18N.LANG_META[detectedCode] && I18N.LANG_META[detectedCode].nativeName) || detectedCode;
+    var autoSub = detectedRaw
+      ? t("langAutoDetectedWithLocale", { lang: detectedNative, locale: detectedRaw })
+      : t("langAutoDetected", { lang: detectedNative });
+
+    var listEl = document.getElementById("langList");
+    listEl.innerHTML = "";
+
+    var entries = [
+      { value: "auto", name: t("langAutoTitle"), sub: autoSub }
+    ];
+    I18N.SUPPORTED_LANGS.forEach(function (code) {
+      var meta = I18N.LANG_META[code];
+      entries.push({ value: code, name: meta.nativeName, sub: code });
+    });
+
+    entries.forEach(function (entry) {
+      var btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "lang-opt" + (uiLangPref === entry.value ? " active" : "");
+      btn.setAttribute("data-lang", entry.value);
+      btn.innerHTML =
+        '<span class="lang-opt-main">' +
+          '<span class="lang-opt-name">' + escHtml(entry.name) + '</span>' +
+          '<span class="lang-opt-sub">' + escHtml(entry.sub) + '</span>' +
+        '</span>' +
+        (uiLangPref === entry.value ? '<span class="lang-opt-check" aria-hidden="true">&#10003;</span>' : '');
+      listEl.appendChild(btn);
+    });
+  }
+
+  function applyLanguageUI() {
+    currentLang = I18N.resolveLang(uiLangPref, deviceLocale);
+    var meta = I18N.LANG_META[currentLang] || I18N.LANG_META.en;
+    document.documentElement.setAttribute("lang", meta.htmlLang);
+    document.getElementById("langBtnText").textContent = t("langBtnLabel");
+
+    var nodes = document.querySelectorAll("[data-i18n]");
+    for (var i = 0; i < nodes.length; i++) {
+      var key = nodes[i].getAttribute("data-i18n");
+      nodes[i].textContent = t(key);
+    }
+
+    var hintTpl = escHtml(t("restartHint"));
+    var btnRestartHtml = "<strong>" + escHtml(t("btnRestart")) + "</strong>";
+    document.getElementById("restartHint").innerHTML = hintTpl.replace("{btn}", btnRestartHtml);
+
+    document.getElementById("footerLine1").textContent = t("footerLine1");
+    document.getElementById("footerLine2").textContent = t("footerLine2", { btn: t("btnRestart") });
+
+    renderAllGroups();
+    renderLangModal();
+
+    if (lastData) {
+      renderStateData(lastData);
+    } else {
+      document.getElementById("tkBadge").textContent = t("tkScanning");
+      document.getElementById("hwReadout").textContent = t("hwScanning");
+    }
+  }
+
   function setDisabled(flag) {
     busy = flag;
-    var inputs = document.querySelectorAll('input[type="checkbox"], button');
+    var inputs = document.querySelectorAll('input[type="checkbox"], button.ctrl-btn');
     for (var i = 0; i < inputs.length; i++) inputs[i].disabled = flag;
   }
 
@@ -437,31 +698,33 @@
     return (Number(khz || 0) / 1000000).toFixed(2);
   }
 
-  function applyState(data) {
+  function renderStateData(data) {
     if (!data || !data.cfg) return;
     document.getElementById("verBadge").textContent = data.version || "v1.4.1";
     document.getElementById("stModel").textContent = data.model || "V2361A";
     var apkEl = document.getElementById("stApk");
-    apkEl.textContent = data.apkInstalled ? "Đã cài" : "Chưa cài";
+    apkEl.textContent = data.apkInstalled ? t("apkInstalled") : t("apkMissing");
     apkEl.className = "stat-v " + (data.apkInstalled ? "ok" : "warn");
-    document.getElementById("stGameCnt").textContent = (data.gameCount || 0) + " game";
-    document.getElementById("stGames").textContent = data.games ? data.games : "(chưa có game nào)";
+
+    var cnt = Number(data.gameCount || 0);
+    document.getElementById("stGameCnt").textContent = t(cnt === 1 ? "gameCountOne" : "gameCountOther", { n: cnt });
+    document.getElementById("stGames").textContent = data.games ? data.games : t("noGames");
 
     var tkEl = document.getElementById("tkBadge");
     if (tkEl) {
       if (Number(data.tkLinked) === 1) {
-        tkEl.textContent = "Đồng bộ thermal_killer_z9";
+        tkEl.textContent = t("tkLinked");
         tkEl.className = "pill linked";
       } else {
-        tkEl.textContent = "Chế độ độc lập (/sys)";
+        tkEl.textContent = t("tkStandalone");
         tkEl.className = "pill";
       }
     }
     var hwEl = document.getElementById("hwReadout");
     if (hwEl && data.hw) {
       hwEl.innerHTML =
-        "<strong>GPU:</strong> " + (data.hw.gpuCur || 0) + "/" + (data.hw.gpuMax || 975) + " MHz · " +
-        "<strong>CPU:</strong> " + fmtGhz(data.hw.p0) + " / " + fmtGhz(data.hw.p4) + " / " + fmtGhz(data.hw.p7) + " GHz";
+        "<strong>" + escHtml(t("hwGpuLabel")) + "</strong> " + (data.hw.gpuCur || 0) + "/" + (data.hw.gpuMax || 975) + " MHz &middot; " +
+        "<strong>" + escHtml(t("hwCpuLabel")) + "</strong> " + fmtGhz(data.hw.p0) + " / " + fmtGhz(data.hw.p4) + " / " + fmtGhz(data.hw.p7) + " GHz";
     }
 
     Object.keys(data.cfg).forEach(function (k) {
@@ -470,13 +733,37 @@
     });
   }
 
+  function applyState(data) {
+    if (!data || !data.cfg) return;
+    lastData = data;
+
+    var langChanged = false;
+    if (typeof data.SYSTEM_LOCALE === "string" && data.SYSTEM_LOCALE !== deviceLocale) {
+      deviceLocale = data.SYSTEM_LOCALE;
+      langChanged = true;
+    }
+    if (!userChangedLangInSession && data.ui_lang && I18N.isValidPref(data.ui_lang)) {
+      if (data.ui_lang !== uiLangPref) {
+        uiLangPref = data.ui_lang;
+        writeStoredLang(uiLangPref);
+        langChanged = true;
+      }
+    }
+
+    if (langChanged) {
+      applyLanguageUI();
+    } else {
+      renderStateData(data);
+    }
+  }
+
   function parseJson(stdout) {
     var lines = (stdout || "").trim().split("\n");
     for (var i = lines.length - 1; i >= 0; i--) {
       var s = lines[i].trim();
       if (s.charAt(0) === "{") return JSON.parse(s);
     }
-    throw new Error("Không đọc được JSON trạng thái");
+    throw new Error(t("errBadJson"));
   }
 
   function runCtl(args, okMsg) {
@@ -487,37 +774,90 @@
       applyState(data);
       if (okMsg) toast(okMsg);
     }).catch(function (err) {
-      toast("Lỗi: " + (err && err.message ? err.message : err));
+      toast(t("errPrefix", { msg: err && err.message ? err.message : err }));
     }).finally(function () {
       setDisabled(false);
     });
   }
 
-  renderGroup("grpClock", CLOCK_ITEMS);
-  renderGroup("grpPerf", PERF_ITEMS);
-  renderGroup("grpAudioCharge", AUDIO_CHARGE_ITEMS);
-  renderGroup("grpSpace", SPACE_ITEMS);
+  function persistUiLang(pref) {
+    if (!hasKsuExec()) return;
+    exec("sh " + CTL + " set ui_lang " + pref).then(function (r) {
+      if (r.code === 0) {
+        try {
+          var data = parseJson(r.stdout);
+          if (data && data.cfg) {
+            lastData = data;
+            if (typeof data.SYSTEM_LOCALE === "string") deviceLocale = data.SYSTEM_LOCALE;
+          }
+        } catch (e) {}
+      }
+    }).catch(function () {});
+  }
+
+  function openLangModal() {
+    renderLangModal();
+    document.getElementById("langModal").classList.add("open");
+  }
+
+  function closeLangModal() {
+    document.getElementById("langModal").classList.remove("open");
+  }
+
+  uiLangPref = readStoredLang();
+  applyLanguageUI();
+
+  document.getElementById("btnLang").addEventListener("click", openLangModal);
+  document.getElementById("btnLangClose").addEventListener("click", closeLangModal);
+  document.getElementById("langModal").addEventListener("click", function (e) {
+    if (e.target && e.target.id === "langModal") closeLangModal();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "Escape") closeLangModal();
+  });
+
+  document.getElementById("langList").addEventListener("click", function (e) {
+    var btn = e.target;
+    while (btn && btn !== this && !btn.getAttribute("data-lang")) {
+      btn = btn.parentNode;
+    }
+    if (!btn || btn === this) return;
+    var chosen = btn.getAttribute("data-lang");
+    if (!I18N.isValidPref(chosen)) return;
+
+    userChangedLangInSession = true;
+    uiLangPref = chosen;
+    writeStoredLang(chosen);
+    closeLangModal();
+    applyLanguageUI();
+
+    var label = chosen === "auto"
+      ? t("langAutoTitle")
+      : (I18N.LANG_META[chosen] ? I18N.LANG_META[chosen].nativeName : chosen);
+    toast(t("langChanged", { lang: label }), 2200);
+    persistUiLang(chosen);
+  });
 
   document.addEventListener("change", function (e) {
-    var t = e.target;
-    if (!t || !t.dataset || !t.dataset.key || busy) return;
-    var k = t.dataset.key;
-    var v = t.checked ? "1" : "0";
+    var tEl = e.target;
+    if (!tEl || !tEl.dataset || !tEl.dataset.key || busy) return;
+    var k = tEl.dataset.key;
+    var v = tEl.checked ? "1" : "0";
     if (k === "LOCK_GPU_MAX" || k === "LOCK_CPU_MAX") {
-      var nm = k === "LOCK_GPU_MAX" ? "khóa trần GPU" : "khóa trần CPU";
-      runCtl("set " + k + " " + v, (v === "1" ? "Đã BẬT " : "Đã TẮT ") + nm + " tức thì!");
+      var nm = k === "LOCK_GPU_MAX" ? t("clockGpuName") : t("clockCpuName");
+      runCtl("set " + k + " " + v, t(v === "1" ? "toastClockOn" : "toastClockOff", { name: nm }));
       return;
     }
-    var label = k.replace("ENABLE_", "");
+    var featName = t("feat_" + k + "_name");
     markNeedRestart(true);
     runCtl(
       "set " + k + " " + v,
-      (v === "1" ? "Đã BẬT " : "Đã TẮT ") + label + " — hãy khởi động lại GameCube để áp dụng"
+      t(v === "1" ? "toastFeatureOn" : "toastFeatureOff", { name: featName })
     );
   });
 
   document.getElementById("btnRescan").addEventListener("click", function () {
-    if (!busy) runCtl("status", "Đã quét lại trạng thái phần cứng!");
+    if (!busy) runCtl("status", t("toastRescan"));
   });
 
   document.addEventListener("visibilitychange", function () {
@@ -529,7 +869,7 @@
   document.getElementById("btnSync").addEventListener("click", function () {
     if (!busy) {
       markNeedRestart(true);
-      runCtl("sync", "Đã đồng bộ Game Space — hãy khởi động lại GameCube để áp dụng");
+      runCtl("sync", t("toastSync"));
     }
   });
 
@@ -538,9 +878,9 @@
     setDisabled(true);
     exec("sh " + CTL + " restart_gc").then(function () {
       markNeedRestart(false);
-      toast("Đã khởi động lại GameCube và áp dụng cài đặt!", 2400);
+      toast(t("toastRestart"), 2400);
     }).catch(function (err) {
-      toast("Lỗi: " + err.message);
+      toast(t("errPrefix", { msg: err && err.message ? err.message : err }));
     }).finally(function () {
       setDisabled(false);
     });
@@ -549,7 +889,7 @@
   document.getElementById("btnReset").addEventListener("click", function () {
     if (!busy) {
       markNeedRestart(true);
-      runCtl("reset", "Đã khôi phục mặc định — hãy khởi động lại GameCube để áp dụng");
+      runCtl("reset", t("toastReset"));
     }
   });
 
